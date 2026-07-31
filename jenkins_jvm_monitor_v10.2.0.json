@@ -1,0 +1,2219 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": "-- Grafana --",
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": 4,
+  "links": [],
+  "liveNow": false,
+  "panels": [
+    {
+      "collapsed": false,
+      "description": "JVM 核心监控总览。汇总堆内存、线程、类加载、GC 等关键指标的实时状态卡片。",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "title": "JVM 概览 (JVM Overview)",
+      "type": "row"
+    },
+    {
+      "datasource": "Prometheus",
+      "description": "【指标】堆内存已使用量(jvm_memory_bytes_used, area=heap)，反映应用对象占用的内存。\n【评价标准】used/max <60% 健康；60-80% 关注；>80% 需扩容或排查泄漏；>95% OOM 风险高。",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#00e676",
+                "value": null
+              },
+              {
+                "color": "#ffea00",
+                "value": 2000000000
+              },
+              {
+                "color": "#ff1744",
+                "value": 3000000000
+              }
+            ]
+          },
+          "unit": "bytes"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 8,
+        "x": 0,
+        "y": 1
+      },
+      "id": 2,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "pluginVersion": "10.2.0",
+      "targets": [
+        {
+          "expr": "jvm_memory_bytes_used{area=\"heap\", instance=\"$instance\"}",
+          "legendFormat": "Heap Used",
+          "refId": "A"
+        }
+      ],
+      "title": "堆内存使用量 (Heap Memory Used)",
+      "type": "stat"
+    },
+    {
+      "datasource": "Prometheus",
+      "description": "【指标】当前活跃线程总数(jvm_threads_current)，含用户线程与守护线程。\n【评价标准】平稳为佳；较常态突增 >50% 需排查任务堆积或线程泄漏；持续 >500 关注。",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#00e676",
+                "value": null
+              },
+              {
+                "color": "#ffea00",
+                "value": 200
+              },
+              {
+                "color": "#ff1744",
+                "value": 500
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 8,
+        "x": 8,
+        "y": 1
+      },
+      "id": 3,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "pluginVersion": "10.2.0",
+      "targets": [
+        {
+          "expr": "jvm_threads_current{instance=\"$instance\"}",
+          "legendFormat": "Threads",
+          "refId": "A"
+        }
+      ],
+      "title": "活跃线程数 (Live Threads)",
+      "type": "stat"
+    },
+    {
+      "datasource": "Prometheus",
+      "description": "【指标】死锁线程总数(jvm_threads_deadlocked + jvm_threads_deadlocked_monitor)。\n【评价标准】必须为 0；>0 立即告警，需 dump 线程栈排查死锁根因。",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#00e676",
+                "value": null
+              },
+              {
+                "color": "#ff1744",
+                "value": 1
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 8,
+        "x": 16,
+        "y": 1
+      },
+      "id": 4,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "pluginVersion": "10.2.0",
+      "targets": [
+        {
+          "expr": "(sum(jvm_threads_deadlocked{instance=\"$instance\"} or vector(0)) + sum(jvm_threads_deadlocked_monitor{instance=\"$instance\"} or vector(0)))",
+          "legendFormat": "Deadlocked",
+          "refId": "A"
+        }
+      ],
+      "title": "死锁线程数 (Deadlocked Threads)",
+      "type": "stat"
+    },
+    {
+      "collapsed": false,
+      "description": "内存区域监控。展示堆内存、非堆内存及各内存池的使用情况。",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 5
+      },
+      "id": 5,
+      "title": "内存使用 (Memory Usage)",
+      "type": "row"
+    },
+    {
+      "datasource": "Prometheus",
+      "description": "【指标】堆内存 Used/Committed/Max 趋势(jvm_memory_bytes_*)。\n【评价标准】Used 持续逼近 Max 且 GC 后不回落 = 内存泄漏；Used 在 Committed 内波动、GC 后回落 = 正常。",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": true,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "bytes"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Max"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#ff1744",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "dash": [
+                    6,
+                    6
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 6
+      },
+      "id": 6,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "xOptions": {
+          "mode": "time"
+        }
+      },
+      "targets": [
+        {
+          "expr": "jvm_memory_bytes_used{area=\"heap\", instance=\"$instance\"}",
+          "legendFormat": "Used",
+          "refId": "A"
+        },
+        {
+          "expr": "jvm_memory_bytes_committed{area=\"heap\", instance=\"$instance\"}",
+          "legendFormat": "Committed",
+          "refId": "B"
+        },
+        {
+          "expr": "jvm_memory_bytes_max{area=\"heap\", instance=\"$instance\"}",
+          "legendFormat": "Max",
+          "refId": "C"
+        }
+      ],
+      "title": "堆内存使用趋势 (Heap Memory Usage)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "Prometheus",
+      "description": "【指标】非堆内存 Used/Committed/Max 趋势。\n【评价标准】Metaspace 持续上涨不回落 = 类加载器泄漏；CodeHeap 接近上限会影响 JIT 编译。",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": true,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "bytes"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Max"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#ff1744",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "dash": [
+                    6,
+                    6
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 6
+      },
+      "id": 7,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "xOptions": {
+          "mode": "time"
+        }
+      },
+      "targets": [
+        {
+          "expr": "jvm_memory_bytes_used{area=\"nonheap\", instance=\"$instance\"}",
+          "legendFormat": "Used",
+          "refId": "A"
+        },
+        {
+          "expr": "jvm_memory_bytes_committed{area=\"nonheap\", instance=\"$instance\"}",
+          "legendFormat": "Committed",
+          "refId": "B"
+        },
+        {
+          "expr": "jvm_memory_bytes_max{area=\"nonheap\", instance=\"$instance\"}",
+          "legendFormat": "Max",
+          "refId": "C"
+        }
+      ],
+      "title": "非堆内存使用趋势 (Non-Heap Memory Usage)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "Prometheus",
+      "description": "【指标】各内存池 Used(实线) vs Max(虚线)对比。\n【评价标准】某池 used 接近 max(>85%) 将频繁触发该池 GC；Old Gen 持续上涨 = 长寿命对象泄漏。",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": true,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "bytes"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 14
+      },
+      "id": 8,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "xOptions": {
+          "mode": "time"
+        }
+      },
+      "targets": [
+        {
+          "expr": "jvm_memory_pool_bytes_used{instance=\"$instance\"}",
+          "legendFormat": "{{pool}} - Used",
+          "refId": "A"
+        },
+        {
+          "expr": "jvm_memory_pool_bytes_max{instance=\"$instance\"}",
+          "legendFormat": "{{pool}} - Max",
+          "refId": "B"
+        }
+      ],
+      "title": "内存池使用量(对比上限) (Memory Pool Usage)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "Prometheus",
+      "description": "【指标】各内存池内存分配速率(字节/秒)，由 jvm_memory_pool_allocated_bytes_total 经 rate() 计算，仅 GC 后更新。\n【评价标准】G1 Eden Space 分配速率高属正常(新生代对象分配)；Old Gen 分配速率持续>0 需警惕(长寿命对象过多/晋升过快)。短时尖峰正常；持续高位(Eden >50MB/s)且伴随频繁 Young GC，说明分配压力过大，应考虑增大新生代或减少对象创建。",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": true,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "Bps"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 22
+      },
+      "id": 9,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "xOptions": {
+          "mode": "time"
+        }
+      },
+      "targets": [
+        {
+          "expr": "rate(jvm_memory_pool_allocated_bytes_total{instance=\"$instance\"}[5m])",
+          "legendFormat": "{{pool}}",
+          "refId": "A"
+        }
+      ],
+      "title": "内存分配速率 (Memory Allocation Rate)",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "description": "直接内存与缓冲池监控。NIO DirectBuffer 不受堆 Max 限制，泄漏不会体现在堆指标，须单独监控。",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 30
+      },
+      "id": 10,
+      "title": "直接内存/缓冲池 (Direct Memory / Buffer Pools)",
+      "type": "row"
+    },
+    {
+      "datasource": "Prometheus",
+      "description": "【指标】NIO 直接(direct)/映射(mapped)缓冲区内存使用量与容量对比(jvm_buffer_pool_used_bytes / jvm_buffer_pool_capacity_bytes)。实线为已用，虚线为容量上限。\n【评价标准】direct 池 used 接近 capacity(占比>80%)需关注直接内存不足；持续打满(>95%)可能触发 OutOfMemoryError: Direct buffer memory。mapped 反映内存映射文件占用，通常稳定。直接内存不受堆 Max 限制，须单独监控。",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": true,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "bytes"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 31
+      },
+      "id": 11,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "xOptions": {
+          "mode": "time"
+        }
+      },
+      "targets": [
+        {
+          "expr": "jvm_buffer_pool_used_bytes{instance=\"$instance\"}",
+          "legendFormat": "{{pool}} used",
+          "refId": "A"
+        },
+        {
+          "expr": "jvm_buffer_pool_capacity_bytes{instance=\"$instance\"}",
+          "legendFormat": "{{pool}} capacity",
+          "refId": "B"
+        }
+      ],
+      "title": "缓冲池使用量(对比容量) (Buffer Pool Used vs Capacity)",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "description": "垃圾回收监控。展示 GC 频率、耗时及累计统计，用于评估 GC 对应用性能的影响。",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 39
+      },
+      "id": 12,
+      "title": "垃圾回收 (Garbage Collection)",
+      "type": "row"
+    },
+    {
+      "datasource": "Prometheus",
+      "description": "【指标】每秒 GC 次数(rate(jvm_gc_collection_seconds_count))，按回收器拆分。\n【评价标准】Young GC 频繁但耗时低属正常；Old GC 出现即需关注，频繁 Old GC = 堆不足或内存泄漏。",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": true,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "ops"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 40
+      },
+      "id": 13,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "xOptions": {
+          "mode": "time"
+        }
+      },
+      "targets": [
+        {
+          "expr": "rate(jvm_gc_collection_seconds_count{instance=\"$instance\"}[5m])",
+          "legendFormat": "{{gc}} - Collections/sec",
+          "refId": "A"
+        }
+      ],
+      "title": "GC 回收频率 (GC Collection Rate)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "Prometheus",
+      "description": "【指标】GC 占用 CPU 时间速率(rate(jvm_gc_collection_seconds_sum))，秒/秒。\n【评价标准】<1% CPU 健康；1-5% 关注；>5% 严重影响响应，需调优 GC 参数或扩容。",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": true,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 40
+      },
+      "id": 14,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "xOptions": {
+          "mode": "time"
+        }
+      },
+      "targets": [
+        {
+          "expr": "rate(jvm_gc_collection_seconds_sum{instance=\"$instance\"}[5m])",
+          "legendFormat": "{{gc}} - Time/sec",
+          "refId": "A"
+        }
+      ],
+      "title": "GC 停顿耗时速率 (GC Time Spent)",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "description": "线程监控。展示线程数量、状态分布及生命周期统计。",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 48
+      },
+      "id": 15,
+      "title": "线程 (Threads)",
+      "type": "row"
+    },
+    {
+      "datasource": "Prometheus",
+      "description": "【指标】当前/守护/峰值线程数趋势。\n【评价标准】平稳为佳；持续上升 = 线程泄漏；peak 远高于 current 说明曾有大波动，需排查峰值时刻。",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": true,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 49
+      },
+      "id": 16,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "xOptions": {
+          "mode": "time"
+        }
+      },
+      "targets": [
+        {
+          "expr": "jvm_threads_current{instance=\"$instance\"}",
+          "legendFormat": "Current",
+          "refId": "A"
+        },
+        {
+          "expr": "jvm_threads_daemon{instance=\"$instance\"}",
+          "legendFormat": "Daemon",
+          "refId": "B"
+        },
+        {
+          "expr": "jvm_threads_peak{instance=\"$instance\"}",
+          "legendFormat": "Peak",
+          "refId": "C"
+        }
+      ],
+      "title": "线程数量 (Thread Count)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "Prometheus",
+      "description": "【指标】线程状态堆叠分布(RUNNABLE/WAITING/TIMED_WAITING/BLOCKED 等)。\n【评价标准】RUNNABLE 占比高健康；BLOCKED 持续 >0 = 锁竞争；WAITING 过多 = 线程空转或 I/O 阻塞。",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": true,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 49
+      },
+      "id": 17,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "xOptions": {
+          "mode": "time"
+        }
+      },
+      "targets": [
+        {
+          "expr": "jvm_threads_state{instance=\"$instance\"}",
+          "legendFormat": "{{state}}",
+          "refId": "A"
+        }
+      ],
+      "title": "线程状态分布 (Thread States)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "Prometheus",
+      "description": "【指标】线程创建速率(个/秒)，由 jvm_threads_started_total 经 rate() 计算。\n【评价标准】偶发创建正常。持续>0 且速率较高(>5个/秒)同时活跃线程数(threads_current)同步上升，提示线程泄漏或线程池未复用——需排查线程池配置与未关闭线程。若 current 平稳但创建速率高，说明线程频繁创建销毁，增加 GC 与调度开销。",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": true,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "ops"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 57
+      },
+      "id": 18,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "xOptions": {
+          "mode": "time"
+        }
+      },
+      "targets": [
+        {
+          "expr": "rate(jvm_threads_started_total{instance=\"$instance\"}[5m])",
+          "legendFormat": "created/s",
+          "refId": "A"
+        }
+      ],
+      "title": "线程创建速率 (Thread Creation Rate)",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "description": "类加载监控。展示类的加载与卸载情况，用于发现类加载器泄漏。",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 65
+      },
+      "id": 19,
+      "title": "类加载 (Class Loading)",
+      "type": "row"
+    },
+    {
+      "datasource": "Prometheus",
+      "description": "【指标】当前已加载类数量(jvm_classes_currently_loaded)趋势。\n【评价标准】启动后趋于平稳；持续上涨 = 类加载器泄漏或热部署频繁。",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": true,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 66
+      },
+      "id": 20,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "xOptions": {
+          "mode": "time"
+        }
+      },
+      "targets": [
+        {
+          "expr": "jvm_classes_currently_loaded{instance=\"$instance\"}",
+          "legendFormat": "Loaded",
+          "refId": "A"
+        }
+      ],
+      "title": "当前已加载类数 (Currently Loaded Classes)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "Prometheus",
+      "description": "【指标】累计加载类总数(jvm_classes_loaded_total)，单调递增。\n【评价标准】递增正常；与卸载量差距持续扩大且卸载为0 = 类加载器泄漏风险。",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": true,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 66
+      },
+      "id": 21,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "xOptions": {
+          "mode": "time"
+        }
+      },
+      "targets": [
+        {
+          "expr": "jvm_classes_loaded_total{instance=\"$instance\"}",
+          "legendFormat": "Total Loaded",
+          "refId": "A"
+        }
+      ],
+      "title": "累计加载类总数 (Classes Loaded Total)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "Prometheus",
+      "description": "【指标】累计卸载类总数(jvm_classes_unloaded_total)，单调递增计数器。\n【评价标准】卸载量>0 属正常(类加载器被正确回收)。若加载(loaded_total)持续增长而卸载长期为0，提示类加载器泄漏——常见于动态类加载(Groovy/反射/JSP 热部署)未释放 ClassLoader，最终导致 Metaspace/Compressed Class Space OOM。",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": true,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 66
+      },
+      "id": 22,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "xOptions": {
+          "mode": "time"
+        }
+      },
+      "targets": [
+        {
+          "expr": "jvm_classes_unloaded_total{instance=\"$instance\"}",
+          "legendFormat": "unloaded total",
+          "refId": "A"
+        }
+      ],
+      "title": "累计卸载类总数 (Classes Unloaded Total)",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "description": "JVM 虚拟机运行时指标（源自 Jenkins Prometheus 插件的 Dropwizard VM 监控），补充 jvm_* 未覆盖的维度：CPU 负载、运行时长、文件描述符、堆使用率百分比。",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 74
+      },
+      "id": 23,
+      "title": "虚拟机运行时 (VM Runtime)",
+      "type": "row"
+    },
+    {
+      "datasource": "Prometheus",
+      "description": "【指标】JVM 进程 CPU 负载(vm_cpu_load)，取值 0~1，即 JVM 占单核的比例。\n【评价标准】<30% 正常；30-70% 偏高需关注；>80% 持续高位说明计算密集或存在忙循环，应排查高 CPU 线程；>90% 可能拖慢所有请求。",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#00e676",
+                "value": null
+              },
+              {
+                "color": "#ffea00",
+                "value": 0.8
+              },
+              {
+                "color": "#ff1744",
+                "value": 0.9
+              }
+            ]
+          },
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 75
+      },
+      "id": 24,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "xOptions": {
+          "mode": "time"
+        }
+      },
+      "targets": [
+        {
+          "expr": "vm_cpu_load{instance=\"$instance\"}",
+          "legendFormat": "JVM CPU Load",
+          "refId": "A"
+        }
+      ],
+      "title": "JVM CPU 负载 (JVM CPU Load)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "Prometheus",
+      "description": "【指标】JVM 已运行时长(vm_uptime_milliseconds)。\n【评价标准】反映进程连续运行时间。突然归零 = Jenkins 发生重启/OOM 崩溃，需结合日志排查；长期运行(数周+)后建议观察内存趋势与类加载泄漏。",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "dtdurationms"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 75
+      },
+      "id": 25,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "xOptions": {
+          "mode": "time"
+        }
+      },
+      "targets": [
+        {
+          "expr": "vm_uptime_milliseconds{instance=\"$instance\"}",
+          "legendFormat": "JVM Uptime",
+          "refId": "A"
+        }
+      ],
+      "title": "JVM 运行时长 (JVM Uptime)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "Prometheus",
+      "description": "【指标】文件描述符使用率(vm_file_descriptor_ratio)，取值 0~1。Jenkins 大量构建/插件会打开大量文件与 socket。\n【评价标准】<60% 健康；>80% 关注，>90% 高风险——fd 耗尽会导致 Slave 连接失败、构建卡死等新连接无法建立。",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#00e676",
+                "value": null
+              },
+              {
+                "color": "#ffea00",
+                "value": 0.8
+              },
+              {
+                "color": "#ff1744",
+                "value": 0.9
+              }
+            ]
+          },
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 83
+      },
+      "id": 26,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "xOptions": {
+          "mode": "time"
+        }
+      },
+      "targets": [
+        {
+          "expr": "vm_file_descriptor_ratio{instance=\"$instance\"}",
+          "legendFormat": "File Descriptor Usage",
+          "refId": "A"
+        }
+      ],
+      "title": "文件描述符使用率 (File Descriptor Usage)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "Prometheus",
+      "description": "【指标】堆内存使用率(vm_memory_heap_usage)，取值 0~1，= used/max，一眼看占比。\n【评价标准】<60% 健康；60-80% 关注；>80% 需扩容或排查泄漏；>95% OOM 风险高。与 Memory Usage 区的绝对字节数互为印证。",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#00e676",
+                "value": null
+              },
+              {
+                "color": "#ffea00",
+                "value": 0.8
+              },
+              {
+                "color": "#ff1744",
+                "value": 0.9
+              }
+            ]
+          },
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 83
+      },
+      "id": 27,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "xOptions": {
+          "mode": "time"
+        }
+      },
+      "targets": [
+        {
+          "expr": "vm_memory_heap_usage{instance=\"$instance\"}",
+          "legendFormat": "Heap Usage Ratio",
+          "refId": "A"
+        }
+      ],
+      "title": "堆内存使用率 (Heap Usage Ratio)",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "description": "JVM 关键占比指标的仪表盘视图：堆使用率、文件描述符、CPU 负载。一眼看当前百分比与阈值。",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 91
+      },
+      "id": 28,
+      "title": "资源占比 (Gauge)",
+      "type": "row"
+    },
+    {
+      "datasource": "Prometheus",
+      "description": "【指标】堆内存使用率(vm_memory_heap_usage)，=used/max，取值 0~1。\n【评价标准】<60% 健康；60-80% 关注；>80% 需扩容或排查泄漏；>90% OOM 风险高。",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "max": 100,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#00e676",
+                "value": null
+              },
+              {
+                "color": "#ffea00",
+                "value": 80
+              },
+              {
+                "color": "#ff1744",
+                "value": 90
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 92
+      },
+      "id": 29,
+      "options": {
+        "minVizHeight": 75,
+        "minVizWidth": 75,
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true,
+        "textMode": "auto"
+      },
+      "pluginVersion": "10.2.0",
+      "targets": [
+        {
+          "expr": "(vm_memory_heap_usage{instance=\"$instance\"}) * 100",
+          "legendFormat": "",
+          "refId": "A"
+        }
+      ],
+      "title": "堆内存使用率 (Heap Usage Ratio)",
+      "type": "gauge"
+    },
+    {
+      "datasource": "Prometheus",
+      "description": "【指标】文件描述符使用率(vm_file_descriptor_ratio)，取值 0~1。\n【评价标准】<60% 健康；>80% 关注；>90% 高风险——fd 耗尽会导致 Slave 掉线、构建卡死。",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "max": 100,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#00e676",
+                "value": null
+              },
+              {
+                "color": "#ffea00",
+                "value": 80
+              },
+              {
+                "color": "#ff1744",
+                "value": 90
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 92
+      },
+      "id": 30,
+      "options": {
+        "minVizHeight": 75,
+        "minVizWidth": 75,
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true,
+        "textMode": "auto"
+      },
+      "pluginVersion": "10.2.0",
+      "targets": [
+        {
+          "expr": "(vm_file_descriptor_ratio{instance=\"$instance\"}) * 100",
+          "legendFormat": "",
+          "refId": "A"
+        }
+      ],
+      "title": "文件描述符使用率 (File Descriptor Usage)",
+      "type": "gauge"
+    },
+    {
+      "datasource": "Prometheus",
+      "description": "【指标】JVM 进程 CPU 负载(vm_cpu_load)，取值 0~1，占单核比例。\n【评价标准】<30% 正常；30-70% 偏高；>80% 持续高位说明计算密集或忙循环；>90% 可能拖慢请求。",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "max": 100,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#00e676",
+                "value": null
+              },
+              {
+                "color": "#ffea00",
+                "value": 80
+              },
+              {
+                "color": "#ff1744",
+                "value": 90
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 92
+      },
+      "id": 31,
+      "options": {
+        "minVizHeight": 75,
+        "minVizWidth": 75,
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true,
+        "textMode": "auto"
+      },
+      "pluginVersion": "10.2.0",
+      "targets": [
+        {
+          "expr": "(vm_cpu_load{instance=\"$instance\"}) * 100",
+          "legendFormat": "",
+          "refId": "A"
+        }
+      ],
+      "title": "JVM CPU 负载 (JVM CPU Load)",
+      "type": "gauge"
+    },
+    {
+      "collapsed": false,
+      "description": "各线程状态的条形仪表视图，直观对比 RUNNABLE / WAITING / TIMED_WAITING / BLOCKED 的占比。",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 100
+      },
+      "id": 32,
+      "title": "线程状态分布 (Bar gauge)",
+      "type": "row"
+    },
+    {
+      "datasource": "Prometheus",
+      "description": "【指标】各线程状态数量(jvm_threads_state)。\n【评价标准】RUNNABLE 应占多数；BLOCKED/WAITING 过多说明锁竞争或 I/O 阻塞；长时间 BLOCKED 可能引发请求堆积。",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#00e676",
+                "value": null
+              },
+              {
+                "color": "#ffea00",
+                "value": 50
+              },
+              {
+                "color": "#ff1744",
+                "value": 200
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 101
+      },
+      "id": 33,
+      "options": {
+        "displayMode": "gradient",
+        "minVizHeight": 10,
+        "minVizWidth": 0,
+        "namePlacement": "auto",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "valueMode": "color"
+      },
+      "pluginVersion": "10.2.0",
+      "targets": [
+        {
+          "expr": "jvm_threads_state{instance=\"$instance\"}",
+          "legendFormat": "{{state}}",
+          "refId": "A"
+        }
+      ],
+      "title": "线程状态分布 (Thread States)",
+      "type": "bargauge"
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 38,
+  "tags": [
+    "jenkins",
+    "jvm",
+    "monitoring"
+  ],
+  "templating": {
+    "list": [
+      {
+        "allValue": ".*",
+        "current": {
+          "selected": true,
+          "text": [
+            "jks1"
+          ],
+          "value": [
+            "jks1"
+          ]
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "be0b81b8-6eb8-4170-a363-0917903adf62"
+        },
+        "definition": "",
+        "hide": 0,
+        "includeAll": true,
+        "label": "Instance",
+        "multi": true,
+        "name": "instance",
+        "options": [],
+        "query": "label_values(jvm_info, instance)",
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 1,
+        "tagValuesQuery": "",
+        "tags": [],
+        "tagsQuery": "",
+        "type": "query",
+        "useTags": false
+      }
+    ]
+  },
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Jenkins JVM 监控 (Jenkins JVM Monitoring)",
+  "uid": "d90df0e1-2b09-4b56-ae28-789510ad0719",
+  "version": 5,
+  "weekStart": ""
+}
